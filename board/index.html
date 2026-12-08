@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資料保衛戰｜排行榜</title>
+<link rel="stylesheet" href="../style.css">
+<script src="../qrcode.js"></script>
+</head>
+<body class="board-page">
+<div class="bp">
+  <section class="left">
+    <h1>🛡️ 資料保衛戰</h1>
+    <div class="sub">手機掃描加入，輸入匿名暱稱</div>
+    <div class="qrbox" id="qr"></div>
+    <div class="url" id="url"></div>
+    <div class="stats">
+      <div class="stat"><b id="nJoined">0</b><span>已加入</span></div>
+      <div class="stat"><b id="nPlaying">0</b><span>本關進行中</span></div>
+      <div class="stat"><b id="nDone">0</b><span>本關完成</span></div>
+    </div>
+    <div class="offline-note hidden" id="offlineNote">尚未設定 Firebase：玩家頁可單機遊玩，但排行榜不會更新。請依「設定步驟.md」貼上設定。</div>
+  </section>
+  <section class="right">
+    <h2><span class="lvtag" id="lvTag">第 1 關</span><span id="lvName">邊緣拼圖</span><span class="state-pill" id="statePill">等待開始</span></h2>
+    <div class="boards">
+      <section><h3>🏆 本關排名</h3><ul class="lb" id="lbLevel"></ul></section>
+      <section><h3>🏅 累計總排名</h3><ul class="lb" id="lbTotal"></ul></section>
+    </div>
+    <div class="progress">
+      <h3>闖關進度</h3>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="controls">
+      <button class="primary" id="startBtn">▶ 開始本關</button>
+      <button class="danger" id="endBtn">■ 結束本關</button>
+      <button id="nextBtn">→ 下一關</button>
+      <button id="newBtn">↺ 新一輪（清空）</button>
+    </div>
+  </section>
+</div>
+<script type="module" src="../board.js"></script>
+</body>
+</html>
