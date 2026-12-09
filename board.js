@@ -91,9 +91,9 @@ function onState(s) {
   const pill = $('statePill');
   pill.textContent = { lobby: '等待開始', running: '進行中', ended: '本關結束' }[state.status] || state.status;
   pill.className = 'state-pill ' + state.status;
-  $('startBtn').disabled = state.status === 'running';
+  $('startBtn').disabled = state.status !== 'lobby';           // 只有「等待開始」時能開始
   $('endBtn').disabled = state.status !== 'running';
-  $('nextBtn').disabled = L >= 3 || state.status === 'running';
+  $('nextBtn').disabled = L >= 3 || state.status !== 'ended';  // 本關結束後才能前往下一關
   if (roundChanged) {
     if (unwatch) unwatch();
     seen = new Set();

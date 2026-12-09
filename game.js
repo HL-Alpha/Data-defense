@@ -183,13 +183,12 @@ const LV = {
     step: '第 1 關｜邊緣拼圖', hint: '點兩片互換位置',
     rules: `<p>九片拼圖已經放在底板上，但位置被打亂了。<b>點一片、再點另一片，兩片就會互換</b>（箭頭朝上，不旋轉）。</p>
       <p>・相鄰兩邊要是「情境＋正確行動」<br>・寫「外框」的邊要朝外<br>・粗線從左上入口連到右下出口</p>
-      <p class="muted">排好按「檢查拼圖」，答錯罰 3 秒。</p>`,
+      <p class="muted">排好按「檢查拼圖」，接錯的邊會用紅線標出來，答錯罰 3 秒。</p>`,
     markers: [{ side: 'L', i: 0, f: .5, label: '入口', color: '#c8402f' }, { side: 'R', i: 2, f: .5, label: '出口', color: '#c8402f' }],
-    sideOk(board, i) {
-      const t = tileById[board[i]], r = Math.floor(i / 3), c = i % 3;
-      const nb = [r > 0 ? i - 3 : -1, c < 2 ? i + 1 : -1, r < 2 ? i + 3 : -1, c > 0 ? i - 1 : -1];
-      return nb.every((n, side) => n < 0 ? t.e[side] === FRAME
-        : partner.get(t.e[side]) === tileById[board[n]].e[(side + 2) % 4]);
+    // 某片某一邊是否正確：n 是那一邊的鄰居（-1 表示外框）
+    edgeOk(board, i, side, n) {
+      const k = 'TRBL'.indexOf(side), t = tileById[board[i]];
+      return n < 0 ? t.e[k] === FRAME : partner.get(t.e[k]) === tileById[board[n]].e[(k + 2) % 4];
     },
     reads: [{ key: 'S', order: 'FBHAIDGCE', color: '#c8402f', label: '口令' }],
     readHint: '沿粗線從入口到出口，依序點每一片',
@@ -205,13 +204,10 @@ const LV = {
       { side: 'T', i: 2, c: 'B', label: 'IN' }, { side: 'B', i: 0, c: 'B', label: 'OUT' },
       { side: 'L', i: 2, c: 'G', label: 'IN' }, { side: 'R', i: 0, c: 'G', label: 'OUT' },
       { side: 'B', i: 2, c: 'P', label: 'IN' }, { side: 'T', i: 0, c: 'P', label: 'OUT' }],
-    sideOk(board, i) {
-      const r = Math.floor(i / 3), c = i % 3, id = board[i];
-      const nb = { T: r > 0 ? i - 3 : -1, R: c < 2 ? i + 1 : -1, B: r < 2 ? i + 3 : -1, L: c > 0 ? i - 1 : -1 };
-      const opp = { T: 'B', B: 'T', L: 'R', R: 'L' };
-      return Object.entries(nb).every(([s, n]) => n < 0
-        ? l2SideColors(id, s) === l2SideColors(L2_SOLUTION[i], s)     // 外框：只能有指定的 IN/OUT
-        : l2SideColors(id, s) === l2SideColors(board[n], opp[s]));
+    edgeOk(board, i, side, n) {
+      const opp = { T: 'B', B: 'T', L: 'R', R: 'L' }, id = board[i];
+      return n < 0 ? l2SideColors(id, side) === l2SideColors(L2_SOLUTION[i], side)   // 外框：只能有指定的 IN/OUT
+        : l2SideColors(id, side) === l2SideColors(board[n], opp[side]);
     },
     reads: COLORS.map(c => ({ key: c, order: L2_ROUTES[c].order, color: COLOR_HEX[c], label: COLOR_ZH[c], letterIdx: COLORS.indexOf(c) })),
     readHint: '選一個顏色，從它的 IN 開始，沿線依序點每一片',
@@ -282,18 +278,41 @@ function swapTap(i) {
   renderBoard();
 }
 
+// 逐條邊檢查：相鄰的兩片之間算一條接縫，外圍每一邊各算一條
+function checkEdges() {
+  const bad = [];
+  for (let i = 0; i < 9; i++) {
+    const r = Math.floor(i / 3), c = i % 3;
+    const nb = { T: r > 0 ? i - 3 : -1, R: c < 2 ? i + 1 : -1, B: r < 2 ? i + 3 : -1, L: c > 0 ? i - 1 : -1 };
+    for (const side of 'TRBL') {
+      const n = nb[side];
+      if (n >= 0 && (side === 'T' || side === 'L')) continue;   // 接縫只檢查一次
+      if (!pz.L.edgeOk(pz.board, i, side, n)) bad.push({ r, c, side, outer: n < 0 });
+    }
+  }
+  return bad;
+}
+function drawEdgeMarks(bad) {
+  const b = $('board');
+  b.querySelectorAll('.emark').forEach(e => e.remove());
+  for (const e of bad) {
+    const m = document.createElement('div');
+    m.className = 'emark ' + (e.side === 'T' || e.side === 'B' ? 'h' : 'v');
+    const x = e.c + (e.side === 'R' ? 1 : 0), y = e.r + (e.side === 'B' ? 1 : 0);
+    if (e.side === 'T' || e.side === 'B') { m.style.left = `calc(${e.c} * 100% / 3 + 100% / 30)`; m.style.top = `calc(${y} * 100% / 3)`; }
+    else { m.style.top = `calc(${e.r} * 100% / 3 + 100% / 30)`; m.style.left = `calc(${x} * 100% / 3)`; }
+    b.appendChild(m);
+  }
+}
+
 $('checkBtn').onclick = () => {
-  const slots = [...$('board').children];
-  let wrong = 0;
-  pz.board.forEach((_, i) => {
-    const ok = pz.L.sideOk(pz.board, i);
-    if (!ok) wrong++;
-    slots[i].classList.toggle('ok', ok);
-    slots[i].classList.toggle('wrong', !ok);
-  });
-  if (wrong) {
+  const bad = checkEdges();
+  if (bad.length) {
     penalize(PEN_CHECK);
-    setMsg($('pzMsg'), `有 ${wrong} 片不對（紅框），罰 3 秒！`, 'bad');
+    const seams = bad.filter(e => !e.outer).length, outer = bad.length - seams;
+    const parts = [seams ? `${seams} 條接縫接錯` : '', outer ? `${outer} 條外圍邊不對` : ''].filter(Boolean).join('、');
+    setMsg($('pzMsg'), `有 ${parts}（紅線），罰 3 秒！`, 'bad');
+    drawEdgeMarks(bad);
     shake($('board'));
   } else {
     setPhase('read');
