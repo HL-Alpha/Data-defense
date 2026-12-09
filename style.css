@@ -65,7 +65,7 @@ input[type=text]:focus { border-color: var(--blue); }
 .fit { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
 
 /* ---------- 拼圖底板 ---------- */
-.bwrap { --pad: 18px; position: relative; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); padding: var(--pad); }
+.bwrap { --pad: 28px; position: relative; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); padding: var(--pad); }
 .board { width: 100%; height: 100%; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 0;
   background: var(--kraft); border: 3px solid var(--ink); border-radius: 10px; box-shadow: var(--shadow); overflow: visible; }
 .slot { position: relative; container-type: inline-size; }
@@ -76,14 +76,14 @@ input[type=text]:focus { border-color: var(--blue); }
 .emark.h { width: calc(100% / 3 - 100% / 15); height: 8px; transform: translateY(-50%); }
 .emark.v { height: calc(100% / 3 - 100% / 15); width: 8px; transform: translateX(-50%); }
 @keyframes blink { 50% { opacity: .35; } }
-.mk { position: absolute; font-size: 10px; font-weight: 900; color: var(--mc); line-height: 1; white-space: nowrap; }
-.mk-L { left: 0; transform: translateY(-50%); writing-mode: vertical-rl; }
-.mk-R { right: 0; transform: translateY(-50%); writing-mode: vertical-rl; }
-.mk-T { top: 2px; transform: translateX(-50%); }
-.mk-B { bottom: 2px; transform: translateX(-50%); }
+.mk { position: absolute; font-size: 15px; font-weight: 900;  color: var(--mc); line-height: 1; white-space: nowrap; }
+.mk-L { left: 2px; transform: translateY(-50%); white-space: pre; text-align: center; line-height: 1.05; }
+.mk-R { right: 2px; transform: translateY(-50%); white-space: pre; text-align: center; line-height: 1.05; }
+.mk-T { top: 4px; transform: translateX(-50%); }
+.mk-B { bottom: 4px; transform: translateX(-50%); }
 .mk::after { content: ''; position: absolute; background: var(--mc); }
-.mk-L::after, .mk-R::after { width: 4px; height: 4px; border-radius: 50%; top: 50%; }
-.mk-L::after { right: -6px; } .mk-R::after { left: -6px; }
+.mk-L::after, .mk-R::after { width: 6px; height: 6px; border-radius: 50%; top: 50%; }
+.mk-L::after { right: -8px; } .mk-R::after { left: -8px; }
 
 .tile { position: absolute; inset: 1px; background: #fff; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 6px;
   container-type: inline-size; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; }

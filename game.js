@@ -1,6 +1,6 @@
-import * as net from './net.js?v=20261209c';
+import * as net from './net.js?v=20261209d';
 import { TILES, PAIRS, FRAME, L1_LESSONS, KEY_A, KEY_B, L3_STAGE_A, L3_STAGE_B, buildLadder, tracePath,
-  COLORS, COLOR_HEX, COLOR_ZH, L2_LETTERS, L2_SOLUTION, L2_ROUTES, L2_LESSONS, L2_TILES, l2SideColors } from './data.js?v=20261209c';
+  COLORS, COLOR_HEX, COLOR_ZH, L2_LETTERS, L2_SOLUTION, L2_ROUTES, L2_LESSONS, L2_TILES, l2SideColors } from './data.js?v=20261209d';
 
 const $ = id => document.getElementById(id);
 const SAVE_KEY = 'dbz-player-v3';
@@ -252,7 +252,8 @@ function drawMarkers(L) {
     const along = `calc(var(--pad) + (100% - 2 * var(--pad)) * ${frac})`;
     if (mk.side === 'L' || mk.side === 'R') el.style.top = along; else el.style.left = along;
     el.style.setProperty('--mc', mk.c ? COLOR_HEX[mk.c] : mk.color);
-    el.textContent = mk.c ? COLOR_ZH[mk.c] + mk.label : mk.label;
+    const txt = mk.c ? COLOR_ZH[mk.c] + mk.label : mk.label;
+    el.textContent = (mk.side === 'L' || mk.side === 'R') ? [...txt].join('\n') : txt;   // 左右兩側直排
     wrap.appendChild(el);
   }
 }
