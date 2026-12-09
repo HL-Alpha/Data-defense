@@ -5,7 +5,7 @@ import { TILES, PAIRS, FRAME, L1_LESSONS, KEY_A, KEY_B, L3_STAGE_A, L3_STAGE_B, 
 const $ = id => document.getElementById(id);
 const SAVE_KEY = 'dbz-player-v3';
 const SCREENS = ['s-join', 's-wait', 's-puzzle', 's-lesson', 's-l3', 's-done', 's-ended'];
-const PEN_CHECK = 3000, PEN_TAP = 1000, PEN_DNF = 10000;
+const PEN_CHECK = 3000, PEN_TAP = 1000, PEN_DNF = 60000;
 
 let state = null;   // 主持人狀態 { round, level: 1~3, status: 'lobby' | 'running' | 'ended' }
 let me = null;      // { id, name, round, times: {1: ms, 2: ms, 3: ms}, cur: { level, start, penalty, phase } }
@@ -72,7 +72,7 @@ function route() {
   show('s-wait');
 }
 
-// 未完成：記為「主持人按結束時已用的時間 + 10 秒」，並標記未完成
+// 未完成：記為「主持人按結束時已用的時間 + 60 秒」，並標記未完成
 // 已用時間：手機在線上就用自己的時鐘量（收到結束的當下）；
 // 若當時網頁關著，改用伺服器記錄的「開始→結束」時間，避免手機和電腦時鐘不一致。
 function recordDnf(L) {
@@ -83,7 +83,7 @@ function recordDnf(L) {
   net.updatePlayer(me.id, { [`l${L}Ms`]: ms, [`dnf${L}`]: true, stage: `X${L}` });
 }
 function showDnf(L) {
-  $('endedText').textContent = `第 ${L} 關時間到，沒有完成。這關記為 ${fmt(me.times[L])}（已用時間＋10 秒）。下一關再加油！`;
+  $('endedText').textContent = `第 ${L} 關時間到，沒有完成。這關記為 ${fmt(me.times[L])}（已用時間＋60 秒）。下一關再加油！`;
   show('s-ended');
 }
 
