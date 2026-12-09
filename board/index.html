@@ -23,11 +23,12 @@
   </section>
   <section class="right">
     <h2><span class="lvtag" id="lvTag">第 1 關</span><span id="lvName">邊緣拼圖</span><span class="state-pill" id="statePill">等待開始</span></h2>
-    <div class="boards">
-      <section><h3>🏆 本關排名</h3><ul class="lb" id="lbLevel"></ul></section>
-      <section><h3>🏅 累計總排名</h3><ul class="lb" id="lbTotal"></ul></section>
+    <div class="rank-head">
+      <h3 id="rankTitle">🏆 本關排名</h3>
+      <div class="seg"><button id="tabLevel" class="on">本關</button><button id="tabTotal">累計</button></div>
     </div>
-    <div class="progress">
+    <div class="ranking" id="ranking"></div>
+    <div class="progress" id="progressBox">
       <h3>闖關進度</h3>
       <div class="chips" id="chips"></div>
     </div>

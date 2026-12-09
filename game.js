@@ -5,7 +5,7 @@ import { TILES, PAIRS, FRAME, L1_LESSONS, KEY_A, KEY_B, L3_STAGE_A, L3_STAGE_B, 
 const $ = id => document.getElementById(id);
 const SAVE_KEY = 'dbz-player-v3';
 const SCREENS = ['s-join', 's-wait', 's-puzzle', 's-lesson', 's-l3', 's-done', 's-ended'];
-const PEN_CHECK = 10000, PEN_TAP = 3000;
+const PEN_CHECK = 3000, PEN_TAP = 1000, PEN_DNF = 10000;
 
 let state = null;   // 主持人狀態 { round, level: 1~3, status: 'lobby' | 'running' | 'ended' }
 let me = null;      // { id, name, round, times: {1: ms, 2: ms, 3: ms}, cur: { level, start, penalty, phase } }
@@ -35,6 +35,7 @@ async function boot() {
   try { await net.init(); } catch (e) { console.error(e); setMsg($('joinMsg'), '連不上伺服器，請重新整理或確認網路。', 'bad'); }
   if (!net.online) $('offline').classList.remove('hidden');
   try { me = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { me = null; }
+  if (me && !me.dnf) me.dnf = {};
   net.watchState(onState);
   setInterval(tick, 200);
 }
@@ -58,19 +59,27 @@ function route() {
   const L = state.level || 1, st = state.status;
   $('who').textContent = me.name;
   if (!net.online) return routeOffline();
-  if (me.cur && me.cur.level !== L) { me.cur = null; save(); }      // 上一關沒完成，放棄
-  if (me.times[L] != null) return afterLevel(L);                  // 這關已完成
+  if (me.cur && (me.cur.level !== L || st === 'ended')) recordDnf(me.cur.level); // 主持人結束時還沒完成
+  if (me.times[L] != null) return me.dnf[L] ? showDnf(L) : afterLevel(L);         // 這關已有成績
   if (st === 'running') {
     if (!me.cur) { me.cur = { level: L, start: Date.now(), penalty: 0, phase: 'play' }; save(); net.updatePlayer(me.id, { stage: `L${L}` }); }
     return playLevel(L);
   }
-  if (st === 'ended') {
-    if (me.cur) { me.cur = null; save(); net.updatePlayer(me.id, { stage: `X${L}` }); }
-    $('endedText').textContent = `第 ${L} 關時間到，這關沒有成績。下一關再加油！`;
-    return show('s-ended');
-  }
+  if (st === 'ended') { $('endedText').textContent = `第 ${L} 關已經結束，等主持人開始下一關。`; return show('s-ended'); }
   $('waitText').textContent = `準備好了！等主持人開始「第 ${L} 關」。`;
   show('s-wait');
+}
+
+// 未完成：記為「主持人按結束時已用的時間 + 10 秒」，並標記未完成
+function recordDnf(L) {
+  const endAt = state[`end${L}`] || Date.now();
+  const ms = Math.max(0, endAt - me.cur.start) + (me.cur.penalty || 0) + PEN_DNF;
+  me.times[L] = ms; me.dnf[L] = true; me.cur = null; save();
+  net.updatePlayer(me.id, { [`l${L}Ms`]: ms, [`dnf${L}`]: true, stage: `X${L}` });
+}
+function showDnf(L) {
+  $('endedText').textContent = `第 ${L} 關時間到，沒有完成。這關記為 ${fmt(me.times[L])}（已用時間＋10 秒）。下一關再加油！`;
+  show('s-ended');
 }
 
 // 單機模式（沒設定 Firebase）：三關接著玩
@@ -106,7 +115,7 @@ $('joinBtn').onclick = async () => {
   $('joinBtn').disabled = true;
   try {
     const id = await net.joinPlayer({ name, round: state.round, stage: 'wait' });
-    me = { id, name, round: state.round, times: {}, cur: null };
+    me = { id, name, round: state.round, times: {}, dnf: {}, cur: null };
     save(); $('nick').blur();
     lastKey = `${state.round}-${state.level}-${state.status}`;
     route();
@@ -174,7 +183,7 @@ const LV = {
     step: '第 1 關｜邊緣拼圖', hint: '點兩片互換位置',
     rules: `<p>九片拼圖已經放在底板上，但位置被打亂了。<b>點一片、再點另一片，兩片就會互換</b>（箭頭朝上，不旋轉）。</p>
       <p>・相鄰兩邊要是「情境＋正確行動」<br>・寫「外框」的邊要朝外<br>・粗線從左上入口連到右下出口</p>
-      <p class="muted">排好按「檢查拼圖」，答錯罰 10 秒。</p>`,
+      <p class="muted">排好按「檢查拼圖」，答錯罰 3 秒。</p>`,
     markers: [{ side: 'L', i: 0, f: .5, label: '入口', color: '#c8402f' }, { side: 'R', i: 2, f: .5, label: '出口', color: '#c8402f' }],
     sideOk(board, i) {
       const t = tileById[board[i]], r = Math.floor(i / 3), c = i % 3;
@@ -190,7 +199,7 @@ const LV = {
     step: '第 2 關｜四色交錯', hint: '四條彩線都要接通',
     rules: `<p>九片已放在底板上但位置被打亂。<b>點一片、再點另一片就會互換</b>（箭頭朝上，不旋轉）。</p>
       <p>・相鄰兩邊的彩線要<b>同色、同位置</b>接起來<br>・紅、藍、綠、紫各從自己的 IN 走到 OUT，九片各經過一次<br>・外圍除了標示的 IN／OUT，不能有線露出去</p>
-      <p class="muted">排好按「檢查拼圖」，答錯罰 10 秒。接著沿每條顏色的線讀出字母。</p>`,
+      <p class="muted">排好按「檢查拼圖」，答錯罰 3 秒。接著沿每條顏色的線讀出字母。</p>`,
     markers: [
       { side: 'L', i: 0, c: 'R', label: 'IN' }, { side: 'R', i: 2, c: 'R', label: 'OUT' },
       { side: 'T', i: 2, c: 'B', label: 'IN' }, { side: 'B', i: 0, c: 'B', label: 'OUT' },
@@ -284,7 +293,7 @@ $('checkBtn').onclick = () => {
   });
   if (wrong) {
     penalize(PEN_CHECK);
-    setMsg($('pzMsg'), `有 ${wrong} 片不對（紅框），罰 10 秒！`, 'bad');
+    setMsg($('pzMsg'), `有 ${wrong} 片不對（紅框），罰 3 秒！`, 'bad');
     shake($('board'));
   } else {
     setPhase('read');
@@ -344,7 +353,7 @@ function readTap(i, slot) {
     }
   } else {
     penalize(PEN_TAP);
-    setMsg($('pzMsg'), n === 0 ? '不是這片喔，要從起點開始（罰 3 秒）' : '路線不是往這片（罰 3 秒）', 'bad');
+    setMsg($('pzMsg'), n === 0 ? '不是這片喔，要從起點開始（罰 1 秒）' : '路線不是往這片（罰 1 秒）', 'bad');
     shake(slot);
   }
   renderReadUI(); renderBoard();
@@ -468,7 +477,7 @@ function renderTask() {
         if (opt === KEY_B[0]) {
           setMsg($('l3Msg'), '✅ 甲→A、乙→D：換配置就像換密鑰！', 'good');
           setTimeout(finishGame, 900);
-        } else { penalize(PEN_TAP); setMsg($('l3Msg'), '不對喔（罰 3 秒），點 1 走走看', 'bad'); shake(b); }
+        } else { penalize(PEN_TAP); setMsg($('l3Msg'), '不對喔（罰 1 秒），點 1 走走看', 'bad'); shake(b); }
       };
       row.appendChild(b);
     }
@@ -512,7 +521,7 @@ function finishGame() { finishLevel(3); }
 
 function showDone() {
   show('s-done');
-  const t = me.times, f = n => t[n] != null ? fmt(t[n]) : '未完成';
+  const t = me.times, f = n => t[n] != null ? fmt(t[n]) + (me.dnf[n] ? '（未完成）' : '') : '沒玩到';
   const all = [1, 2, 3].every(n => t[n] != null);
   $('finalTime').textContent = all ? fmt(t[1] + t[2] + t[3]) : f(3);
   $('finalLabel').textContent = all ? '三關總時間' : '第 3 關時間';

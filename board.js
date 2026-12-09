@@ -12,57 +12,74 @@ const qr = qrcode(0, 'M');
 qr.addData(gameUrl); qr.make();
 $('qr').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
 
-function row(rank, name, main, sub, key) {
-  const li = document.createElement('li');
+let view = 'level', viewAuto = true;   // 顯示本關或累計；主持人可手動切換
+
+function rowEl(cls, rank, name, time, sub, key) {
+  const li = document.createElement('div');
+  li.className = 'rk-row ' + cls;
   li.innerHTML = '<span class="rk"></span><span class="nm"></span><span class="tt"></span>';
   li.children[0].textContent = rank;
   li.children[1].textContent = name;
-  li.children[2].textContent = main;
-  if (sub) { const s = document.createElement('small'); s.textContent = sub; li.children[2].appendChild(s); }
+  li.children[2].textContent = time;
+  if (sub) { const s = document.createElement('small'); s.textContent = sub; li.children[2].appendChild(s); li.classList.add('has-sub'); }
   if (key && !seen.has(key)) { li.classList.add('new'); seen.add(key); }
   return li;
 }
-function fill(ul, items, emptyText) {
-  ul.innerHTML = '';
-  if (!items.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = emptyText; ul.appendChild(e); }
-  items.forEach(li => ul.appendChild(li));
+
+// 依名次分三區：前 3 名頒獎台、4–10 名、11 名以後小字多欄
+function drawRanking(items, emptyText) {
+  const box = $('ranking');
+  box.innerHTML = '';
+  if (!items.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = emptyText; box.appendChild(e); return; }
+  const zones = [['podium', 0, 3], ['mid', 3, 10], ['rest', 10, Infinity]];
+  for (const [cls, a, b] of zones) {
+    const part = items.slice(a, b);
+    if (!part.length) continue;
+    const z = document.createElement('div');
+    z.className = 'zone ' + cls;
+    part.forEach((it, k) => z.appendChild(rowEl(cls === 'podium' ? 'p' + (k + 1) : '', a + k + 1, it.name, it.time, it.sub, it.key)));
+    box.appendChild(z);
+  }
 }
 
 function render() {
-  const L = state.level || 1, key = `l${L}Ms`;
-  // 本關排名
-  const done = players.filter(p => p[key] != null).sort((a, b) => a[key] - b[key]);
-  fill($('lbLevel'), done.slice(0, 8).map((p, i) => row(i + 1, p.name, fmt(p[key]), '', `${L}-${p.id}`)),
-    state.status === 'lobby' ? '按「開始本關」後，完成的人會出現在這裡' : '還沒有人完成…');
-  // 累計總排名：先比完成關數，再比總時間
-  const tot = players.map(p => {
-    const ts = [1, 2, 3].filter(n => n <= L && p[`l${n}Ms`] != null).map(n => p[`l${n}Ms`]);
-    return { p, n: ts.length, sum: ts.reduce((a, b) => a + b, 0) };
-  }).filter(x => x.n > 0).sort((a, b) => b.n - a.n || a.sum - b.sum);
-  fill($('lbTotal'), tot.slice(0, 8).map((x, i) => row(i + 1, x.p.name, fmt(x.sum), x.n < L ? `完成 ${x.n}/${L} 關` : '')),
-    '完成第一關後開始累計');
-  // 統計與進度
-  const playing = players.filter(p => p.stage === `L${L}` || p.stage === `L${L}R`);
+  const L = state.level || 1, key = `l${L}Ms`, dnfKey = `dnf${L}`;
+  if (viewAuto) view = (L === 3 && state.status === 'ended') ? 'total' : 'level';
+  $('tabLevel').classList.toggle('on', view === 'level');
+  $('tabTotal').classList.toggle('on', view === 'total');
+  const finished = players.filter(p => p[key] != null && !p[dnfKey]).sort((a, b) => a[key] - b[key]);
+  const dnf = players.filter(p => p[key] != null && p[dnfKey]).sort((a, b) => a[key] - b[key]);
+  if (view === 'level') {
+    $('rankTitle').textContent = `🏆 第 ${L} 關排名`;
+    drawRanking([...finished, ...dnf].map(p => ({ name: p.name, time: fmt(p[key]), sub: p[dnfKey] ? '未完成' : '', key: `${L}-${p.id}` })),
+      state.status === 'lobby' ? '按「開始本關」後，完成的人會出現在這裡' : '還沒有人完成…');
+  } else {
+    $('rankTitle').textContent = `🏅 累計總排名（第 1～${L} 關）`;
+    // 先比玩過幾關，再比「未完成」的關數，最後比總時間
+    const tot = players.map(p => {
+      const lv = [1, 2, 3].filter(n => n <= L && p[`l${n}Ms`] != null);
+      return { p, n: lv.length, d: lv.filter(n => p[`dnf${n}`]).length, sum: lv.reduce((s, n) => s + p[`l${n}Ms`], 0) };
+    }).filter(x => x.n > 0).sort((a, b) => b.n - a.n || a.d - b.d || a.sum - b.sum);
+    drawRanking(tot.map(x => ({ name: x.p.name, time: fmt(x.sum),
+      sub: [x.n < L ? `玩了 ${x.n}/${L} 關` : '', x.d ? `${x.d} 關未完成` : ''].filter(Boolean).join('，') })), '完成第一關後開始累計');
+  }
+  const playing = players.filter(p => p[key] == null && (p.stage === `L${L}` || p.stage === `L${L}R`));
   $('nJoined').textContent = players.length;
   $('nPlaying').textContent = playing.length;
-  $('nDone').textContent = done.length;
+  $('nDone').textContent = finished.length;
   const chips = $('chips');
   chips.innerHTML = '';
-  const label = p => {
-    if (p[key] != null) return ['fin', '完成'];
-    if (p.stage === `L${L}R`) return ['play', L === 2 ? '讀單字' : '讀口令'];
-    if (p.stage === `L${L}`) return ['play', '進行中'];
-    if (p.stage === `X${L}`) return ['dnf', '未完成'];
-    return ['', '等待'];
-  };
-  players.filter(p => p[key] == null).forEach(p => {
-    const [cls, t] = label(p);
+  for (const p of players.filter(p => p[key] == null)) {
+    const t = p.stage === `L${L}R` ? (L === 2 ? '讀單字' : '讀口令') : p.stage === `L${L}` ? '進行中' : '等待';
     const ch = document.createElement('span');
-    ch.className = 'chip ' + cls; ch.textContent = p.name;
+    ch.className = 'chip ' + (t === '等待' ? '' : 'play'); ch.textContent = p.name;
     const i = document.createElement('i'); i.textContent = t; ch.appendChild(i);
     chips.appendChild(ch);
-  });
+  }
+  $('progressBox').classList.toggle('hidden', !chips.children.length);
 }
+$('tabLevel').onclick = () => { view = 'level'; viewAuto = false; render(); };
+$('tabTotal').onclick = () => { view = 'total'; viewAuto = false; render(); };
 
 function onState(s) {
   const roundChanged = !unwatch || s.round !== state.round;
@@ -88,10 +105,11 @@ function onState(s) {
 const set = patch => net.setState({ round: state.round, level: state.level, status: state.status, ...patch })
   .catch(e => alert('寫入失敗：' + (e.code || e.message)));
 $('startBtn').onclick = () => set({ status: 'running' });
-$('endBtn').onclick = () => set({ status: 'ended' });
-$('nextBtn').onclick = () => set({ level: state.level + 1, status: 'lobby' });
+$('endBtn').onclick = () => set({ status: 'ended', [`end${state.level}`]: Date.now() });
+$('nextBtn').onclick = () => { viewAuto = true; set({ level: state.level + 1, status: 'lobby' }); };
 $('newBtn').onclick = () => {
   if (!confirm('開始新一輪？排行榜會清空，所有玩家要重新加入。')) return;
+  viewAuto = true;
   set({ status: 'lobby', level: 1, round: (state.round || 1) + 1 });
 };
 
