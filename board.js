@@ -104,8 +104,8 @@ function onState(s) {
 
 const set = patch => net.setState({ round: state.round, level: state.level, status: state.status, ...patch })
   .catch(e => alert('寫入失敗：' + (e.code || e.message)));
-$('startBtn').onclick = () => set({ status: 'running' });
-$('endBtn').onclick = () => set({ status: 'ended', [`end${state.level}`]: Date.now() });
+$('startBtn').onclick = () => set({ status: 'running', [`start${state.level}`]: net.NOW });
+$('endBtn').onclick = () => set({ status: 'ended', [`end${state.level}`]: net.NOW });
 $('nextBtn').onclick = () => { viewAuto = true; set({ level: state.level + 1, status: 'lobby' }); };
 $('newBtn').onclick = () => {
   if (!confirm('開始新一輪？排行榜會清空，所有玩家要重新加入。')) return;

@@ -40,8 +40,10 @@ async function boot() {
   setInterval(tick, 200);
 }
 
+let liveEnd = false;   // 這支手機是否「親眼」收到主持人按結束
 function onState(s) {
   const first = !state;
+  liveEnd = !!state && state.status === 'running' && s.status === 'ended' && state.level === s.level && state.round === s.round;
   state = s;
   if (me && me.round !== s.round) {          // 新一輪：回到輸入暱稱
     me = null; localStorage.removeItem(SAVE_KEY);
@@ -71,9 +73,12 @@ function route() {
 }
 
 // 未完成：記為「主持人按結束時已用的時間 + 10 秒」，並標記未完成
+// 已用時間：手機在線上就用自己的時鐘量（收到結束的當下）；
+// 若當時網頁關著，改用伺服器記錄的「開始→結束」時間，避免手機和電腦時鐘不一致。
 function recordDnf(L) {
-  const endAt = state[`end${L}`] || Date.now();
-  const ms = Math.max(0, endAt - me.cur.start) + (me.cur.penalty || 0) + PEN_DNF;
+  const st = net.millis(state[`start${L}`]), en = net.millis(state[`end${L}`]);
+  const used = liveEnd || st == null || en == null ? Date.now() - me.cur.start : en - st;
+  const ms = Math.max(0, used) + (me.cur.penalty || 0) + PEN_DNF;
   me.times[L] = ms; me.dnf[L] = true; me.cur = null; save();
   net.updatePlayer(me.id, { [`l${L}Ms`]: ms, [`dnf${L}`]: true, stage: `X${L}` });
 }

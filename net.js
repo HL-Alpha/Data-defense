@@ -25,10 +25,13 @@ export function watchState(cb) {
   }, err => console.error(err));
 }
 
+export const NOW = '__server_now__';   // 用伺服器時間寫入（各裝置時鐘可能差好幾秒）
 export async function setState(patch) {
   if (!online) return;
-  await fs.setDoc(fs.doc(db, 'game', 'state'), { ...patch, updatedAt: fs.serverTimestamp() }, { merge: true });
+  const data = Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, v === NOW ? fs.serverTimestamp() : v]));
+  await fs.setDoc(fs.doc(db, 'game', 'state'), { ...data, updatedAt: fs.serverTimestamp() }, { merge: true });
 }
+export const millis = t => t == null ? null : typeof t === 'number' ? t : t.toMillis ? t.toMillis() : null;
 
 export async function joinPlayer(data) {
   if (!online) return 'local-' + Math.random().toString(36).slice(2);
