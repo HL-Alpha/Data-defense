@@ -1,6 +1,6 @@
-import * as net from './net.js';
+import * as net from './net.js?v=20261209c';
 import { TILES, PAIRS, FRAME, L1_LESSONS, KEY_A, KEY_B, L3_STAGE_A, L3_STAGE_B, buildLadder, tracePath,
-  COLORS, COLOR_HEX, COLOR_ZH, L2_LETTERS, L2_SOLUTION, L2_ROUTES, L2_LESSONS, L2_TILES, l2SideColors } from './data.js';
+  COLORS, COLOR_HEX, COLOR_ZH, L2_LETTERS, L2_SOLUTION, L2_ROUTES, L2_LESSONS, L2_TILES, l2SideColors } from './data.js?v=20261209c';
 
 const $ = id => document.getElementById(id);
 const SAVE_KEY = 'dbz-player-v3';
