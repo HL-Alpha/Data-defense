@@ -1,6 +1,6 @@
-import * as net from './net.js?v=20261210g';
+import * as net from './net.js?v=20261210j';
 import { TILES, PAIRS, FRAME, L1_LESSONS, KEY_A, L3_TASKS, buildLadder, tracePath,
-  COLORS, COLOR_HEX, COLOR_ZH, L2_LETTERS, L2_SOLUTION, L2_ROUTES, L2_LESSONS, L2_TILES, l2SideColors } from './data.js?v=20261210g';
+  COLORS, COLOR_HEX, COLOR_ZH, L2_LETTERS, L2_SOLUTION, L2_ROUTES, L2_LESSONS, L2_TILES, l2SideColors } from './data.js?v=20261210j';
 
 const $ = id => document.getElementById(id);
 const SAVE_KEY = 'dbz-player-v3';
@@ -579,7 +579,7 @@ function taskDone(t) {
   if (t.final) xmas();
   l3.task++;
   if (me.cur) { me.cur.l3task = l3.task; save(); }
-  if (l3.task >= TASKS.length) return setTimeout(finishGame, 5500);
+  if (l3.task >= TASKS.length) return setTimeout(finishGame, 6500);
   const next = TASKS[l3.task];
   setTimeout(() => {
     $('keyBanner').querySelector('b').innerHTML = next.final ? '<i class="ic ic-tree"></i>最後一題！' : '<i class="ic ic-swap"></i>換方向！';
@@ -589,22 +589,59 @@ function taskDone(t) {
   }, 1300);
 }
 
-// 解出 MERRY XMAS：雪花飄落＋禮物、聖誕樹跳出來（不擋點擊、不蓋住文字）
+// 解出 MERRY XMAS：上方垂吊聖誕球＋飄雪＋聖誕樹一筆畫到樹頂星星（不擋點擊）
 function xmas() {
-  $('traced').innerHTML = '<div class="xmas-row"><i class="ic ic-gift"></i><i class="ic ic-tree"></i><i class="ic ic-gift"></i></div>';
-  const box = document.createElement('div');
-  box.className = 'snowfall';
-  for (let i = 0; i < 28; i++) {
-    const f = document.createElement('i');
-    f.className = 'ic ic-snow';
-    const size = 14 + Math.random() * 18;
-    f.style.cssText = `left:${Math.random() * 100}%;font-size:${size}px;opacity:${.6 + Math.random() * .4};` +
-      `animation-duration:${3.5 + Math.random() * 2.5}s;animation-delay:${Math.random() * 1.8}s;` +
-      `--dx:${(Math.random() - .5) * 80}px;--r:${(Math.random() - .5) * 360}deg`;
-    box.appendChild(f);
+  const B = '#3B2A1E', fx = document.createElement('div');
+  fx.className = 'xmasfx';
+  // 雪
+  let h = '';
+  for (let i = 0; i < 26; i++)
+    h += `<i class="ic ic-snow" style="left:${Math.random() * 100}%;font-size:${12 + Math.random() * 16}px;opacity:${.55 + Math.random() * .45};` +
+      `animation-duration:${4 + Math.random() * 3}s;animation-delay:${Math.random() * 2.5}s;--dx:${(Math.random() - .5) * 80}px;--r:${(Math.random() - .5) * 360}deg"></i>`;
+  // 垂吊聖誕球：[位置%, 繩長px, 樣式, 大小]
+  const balls = [[7, 70, 'stripe', 40], [21, 130, 'red', 50], [36, 46, 'gold', 34], [66, 54, 'green', 36], [80, 120, 'dots', 48], [93, 76, 'gold', 32]];
+  const ball = (kind, d) => {
+    const fill = { red: '#C8402F', stripe: '#FBF4E6', gold: '#E9A23B', green: '#3E8E4F', dots: '#C8402F' }[kind];
+    let deco = '';
+    if (kind === 'red') deco = `<path d="M4.5 22h31" stroke="#E9A23B" stroke-width="4"/><path d="M5 27h30" stroke="#FBF4E6" stroke-width="2"/>`;
+    if (kind === 'stripe') deco = `<path d="M8 12 30 34M4 21l17 17M15 6l21 21" stroke="#C8402F" stroke-width="3.4"/>`;
+    if (kind === 'green') deco = `<circle cx="14" cy="18" r="2.2" fill="#C8402F"/><circle cx="25" cy="27" r="2.2" fill="#E9A23B"/><circle cx="27" cy="15" r="2" fill="#FBF4E6"/>`;
+    if (kind === 'dots') deco = `<circle cx="13" cy="16" r="2.6" fill="#FBF4E6"/><circle cx="24" cy="14" r="2" fill="#FBF4E6"/><circle cx="20" cy="26" r="2.8" fill="#FBF4E6"/><circle cx="29" cy="25" r="2" fill="#FBF4E6"/><circle cx="11" cy="28" r="1.8" fill="#FBF4E6"/>`;
+    if (kind === 'gold') deco = `<path d="M9 14a13 13 0 0 1 8-6" stroke="#FBF4E6" stroke-width="2.4" stroke-linecap="round"/>`;
+    return `<svg width="${d}" height="${d * 1.15}" viewBox="0 -6 40 46"><rect x="15" y="-4" width="10" height="7" rx="1.5" fill="#E9A23B" stroke="${B}" stroke-width="2"/>` +
+      `<clipPath id="cb${kind}${d}"><circle cx="20" cy="22" r="16"/></clipPath><circle cx="20" cy="22" r="16" fill="${fill}"/>` +
+      `<g clip-path="url(#cb${kind}${d})" fill="none">${deco}</g><circle cx="20" cy="22" r="16" fill="none" stroke="${B}" stroke-width="2.4"/></svg>`;
+  };
+  balls.forEach(([x, len, kind, d], i) => {
+    h += `<div class="orn" style="left:${x}%;animation-delay:${i * .12}s"><div class="swing" style="animation-duration:${1.8 + (i % 3) * .35}s">` +
+      `<div class="rope" style="height:${len}px"></div>${ball(kind, d)}</div></div>`;
+  });
+  // 螺旋聖誕樹：由下往上一筆畫到樹頂
+  const W = 220, H = 260, cx = W / 2, top = 46, bot = 238, pts = [];
+  for (let k = 0; k <= 240; k++) {
+    const t = k / 240, y = bot - t * (bot - top), r = 92 * (1 - t) ** 1.05;
+    pts.push([cx + r * Math.sin(t * Math.PI * 2 * 4.5 + Math.PI / 2), y + r * .16 * Math.cos(t * Math.PI * 2 * 4.5 + Math.PI / 2)]);
   }
-  document.body.appendChild(box);
-  setTimeout(() => box.remove(), 8500);
+  const d = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
+  const cum = [0];
+  for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+  let lights = '';
+  for (let k = 20; k < 230; k += 18) {
+    const [x, y] = pts[k];
+    lights += `<circle class="light" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="${['#C8402F', '#E9A23B', '#2F6FB5', '#FBF4E6'][k % 4]}" stroke="${B}" stroke-width="1.4" style="animation-delay:${.3 + cum[k] / cum[cum.length - 1] * 2.4}s"/>`;
+  }
+  h += `<svg class="tree" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">` +
+    `<path class="trunk" d="M${cx - 10} ${bot + 2}h20v16h-20z" fill="#8A5A3B" stroke="${B}" stroke-width="2.4" stroke-linejoin="round"/>` +
+    `<path class="spiral" pathLength="1" d="${d}" fill="none" stroke="${B}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path class="spiral" pathLength="1" d="${d}" fill="none" stroke="#3E8E4F" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>` +
+    lights +
+    `<g class="star"><path d="M${cx} 8l7.4 15 16.5 2.4-12 11.6 2.8 16.4L${cx} 45.6l-14.7 7.8 2.8-16.4-12-11.6 16.5-2.4z" fill="#E9A23B" stroke="${B}" stroke-width="2.6" stroke-linejoin="round"/></g></svg>`;
+  fx.innerHTML = h;
+  document.body.appendChild(fx);
+  $('ladder').classList.add('dim');
+  setTimeout(() => { fx.classList.add('treeout'); $('ladder').classList.remove('dim'); }, 6200);
+  setTimeout(() => fx.classList.add('out'), 9000);
+  setTimeout(() => fx.remove(), 10000);
 }
 
 function finishGame() { finishLevel(3); }
