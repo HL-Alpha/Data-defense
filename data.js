@@ -41,16 +41,13 @@ export const L1_LESSONS = [
 // ---------- Level 3 旋轉鬼腳圖 ----------
 // 起點 1~26 走到的終點字母
 export const KEY_A = 'ACIEGBFQHDNLKMRJSOXVTUZWPY'; // 配置甲
-export const KEY_B = 'DAHCGEFJLSBIPMONKXRVTWQYUZ'; // 配置乙
 
-export const L3_STAGE_A = [
-  { nums: [17, 1, 7, 4], ans: 'SAFE', zh: '安全' },
-  { nums: [10, 1, 21, 1], ans: 'DATA', zh: '資料' },
-  { nums: [25, 1, 17, 17, 24, 18, 15, 10], ans: 'PASSWORD', zh: '密碼' },
-];
-export const L3_STAGE_B = [
-  { nums: [10, 2, 7, 6], ans: 'SAFE', zh: '安全' },
-  { nums: [1, 2, 21, 2], ans: 'DATA', zh: '資料' },
+// 第一階段 dec：給密文數字 → 選明文字母；第二階段 enc：給明文字母 → 選密文數字。
+// 密文由 KEY_A 自動算出：HASH = 9 1 17 9、KEYS = 13 4 26 17、MERRY XMAS = 14 4 15 15 26  19 14 1 17
+export const L3_TASKS = [
+  { mode: 'dec', word: 'HASH', zh: '雜湊' },
+  { mode: 'enc', word: 'KEYS', zh: '金鑰' },
+  { mode: 'dec', word: 'MERRY XMAS', zh: '聖誕快樂', final: true },
 ];
 
 // 用奇偶交換排序把對應表變成一張鬼腳圖：每一次相鄰交換＝一條橫線。

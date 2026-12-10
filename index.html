@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>資料保衛戰</title>
-<link rel="stylesheet" href="style.css?v=20261209d">
+<link rel="stylesheet" href="style.css?v=20261210a">
 </head>
 <body class="player">
 <header class="topbar">
@@ -76,7 +76,7 @@
   <section id="s-l3" class="screen hidden">
     <div class="bar">
       <span class="step c3">第 3 關｜鬼腳圖</span>
-      <span class="hint">密鑰 <span class="keytag" id="keyTag">配置甲</span></span>
+      <span class="hint"><span class="keytag" id="keyTag">解密</span></span>
       <button class="rules-btn" id="l3Rules">規則</button>
     </div>
     <div class="fit"><svg class="ladder" id="ladder"></svg></div>
@@ -84,9 +84,10 @@
       <div class="traced" id="traced"></div>
       <div class="qline" id="qLine"></div>
       <div class="chips-row" id="chipRow"></div>
+      <div class="opt-row" id="optRow"></div>
       <div class="msg center" id="l3Msg"></div>
     </div>
-    <div class="banner hidden" id="keyBanner"><div><b>🔑 主持人換密鑰了！</b><span>配置甲 → 配置乙<br>同樣的數字會走到不同字母</span></div></div>
+    <div class="banner hidden" id="keyBanner"><div><b>🔁 換方向！</b><span></span></div></div>
   </section>
 
   <!-- 完成 -->
@@ -119,6 +120,6 @@
 
 <div class="modal hidden" id="modal"><div class="card"><h2 id="mdTitle"></h2><div id="mdBody"></div><button class="btn" id="mdClose">知道了</button></div></div>
 
-<script type="module" src="game.js?v=20261209d"></script>
+<script type="module" src="game.js?v=20261210a"></script>
 </body>
 </html>

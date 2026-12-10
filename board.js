@@ -1,4 +1,4 @@
-import * as net from './net.js?v=20261209d';
+import * as net from './net.js?v=20261210a';
 
 const $ = id => document.getElementById(id);
 const LV_NAME = { 1: '邊緣拼圖', 2: '四色交錯', 3: '旋轉鬼腳圖' };

@@ -126,7 +126,15 @@ input[type=text]:focus { border-color: var(--blue); }
 .chip.num b { font-size: 20px; font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--blue); }
 .chip.num i { font-style: normal; font-size: 20px; font-weight: 900; color: var(--red); min-height: 1.2em; font-family: ui-monospace, Menlo, Consolas, monospace; }
 .chip.num.got { background: #fdf1d8; }
-.chip.opt { font-size: 22px; font-weight: 900; justify-content: center; min-height: 64px; }
+.chip.opt { font-size: 22px; font-weight: 900; justify-content: center; min-height: 48px; min-width: 64px; background: #fdf1d8; }
+.chip.num.enc b { color: var(--red); }
+.chip.num.enc i { color: var(--blue); }
+.chip.num.next { box-shadow: 0 0 0 3px var(--yellow), 2px 2px 0 var(--ink); }
+.chips-row.small { gap: 4px; }
+.chips-row.small .chip.num { min-width: 34px; padding: 4px 4px; }
+.chips-row.small .chip.num b, .chips-row.small .chip.num i { font-size: 17px; }
+.chip-gap { width: 10px; }
+.opt-row { display: flex; justify-content: center; gap: 8px; min-height: 52px; margin-top: 6px; }
 .banner { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(241,228,204,.85); z-index: 10; }
 .banner > div { background: var(--card); border: 3px solid var(--ink); border-radius: 16px; padding: 20px 26px; text-align: center; box-shadow: var(--shadow); animation: pop2 .4s; }
 .banner b { display: block; font-size: 24px; color: var(--red); margin-bottom: 6px; }
