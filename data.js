@@ -42,12 +42,13 @@ export const L1_LESSONS = [
 // 起點 1~26 走到的終點字母
 export const KEY_A = 'ACIEGBFQHDNLKMRJSOXVTUZWPY'; // 配置甲
 
+// hint：full 紅線／faint 淡線／none 不給線。
 // 第一階段 dec：給密文數字 → 選明文字母；第二階段 enc：給明文字母 → 選密文數字。
-// 密文由 KEY_A 自動算出：HASH = 9 1 17 9、KEYS = 13 4 26 17、MERRY XMAS = 14 4 15 15 26  19 14 1 17
+// 密文由 KEY_A 自動算出：HASH = 9 1 17 9、HACK = 9 1 2 13、MERRY XMAS = 14 4 15 15 26  19 14 1 17
 export const L3_TASKS = [
-  { mode: 'dec', word: 'HASH', zh: '雜湊' },
-  { mode: 'enc', word: 'KEYS', zh: '金鑰' },
-  { mode: 'dec', word: 'MERRY XMAS', zh: '聖誕快樂', final: true },
+  { mode: 'dec', word: 'HASH', zh: '雜湊', hint: 'full' },
+  { mode: 'enc', word: 'HACK', zh: '駭入', hint: 'faint' },
+  { mode: 'dec', word: 'MERRY XMAS', zh: '聖誕快樂', final: true, hint: 'none' },
 ];
 
 // 用奇偶交換排序把對應表變成一張鬼腳圖：每一次相鄰交換＝一條橫線。

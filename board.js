@@ -1,4 +1,4 @@
-import * as net from './net.js?v=20261210a';
+import * as net from './net.js?v=20261210e';
 
 const $ = id => document.getElementById(id);
 const LV_NAME = { 1: '邊緣拼圖', 2: '四色交錯', 3: '旋轉鬼腳圖' };
@@ -50,11 +50,11 @@ function render() {
   const finished = players.filter(p => p[key] != null && !p[dnfKey]).sort((a, b) => a[key] - b[key]);
   const dnf = players.filter(p => p[key] != null && p[dnfKey]).sort((a, b) => a[key] - b[key]);
   if (view === 'level') {
-    $('rankTitle').textContent = `🏆 第 ${L} 關排名`;
+    $('rankTitle').innerHTML = `<i class="ic ic-trophy"></i>第 ${L} 關排名`;
     drawRanking([...finished, ...dnf].map(p => ({ name: p.name, time: fmt(p[key]), sub: p[dnfKey] ? '未完成' : '', key: `${L}-${p.id}` })),
       state.status === 'lobby' ? '按「開始本關」後，完成的人會出現在這裡' : '還沒有人完成…');
   } else {
-    $('rankTitle').textContent = `🏅 累計總排名（第 1～${L} 關）`;
+    $('rankTitle').innerHTML = `<i class="ic ic-medal"></i>累計總排名（第 1～${L} 關）`;
     // 先比玩過幾關，再比「未完成」的關數，最後比總時間
     const tot = players.map(p => {
       const lv = [1, 2, 3].filter(n => n <= L && p[`l${n}Ms`] != null);

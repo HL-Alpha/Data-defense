@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>資料保衛戰</title>
-<link rel="stylesheet" href="style.css?v=20261210a">
+<link rel="stylesheet" href="style.css?v=20261210e">
 </head>
 <body class="player">
 <header class="topbar">
-  <span class="title">🛡️ 資料保衛戰</span>
+  <span class="title"><i class="ic ic-shield"></i>資料保衛戰</span>
   <span class="who" id="who"></span>
   <span class="badge hidden" id="offline">單機模式</span>
   <span class="timer" id="timer"></span>
@@ -18,7 +18,7 @@
   <!-- 加入 -->
   <section id="s-join" class="screen scroll">
     <div class="card">
-      <h1>資料保衛戰</h1>
+      <h1><i class="ic ic-shield"></i>資料保衛戰</h1>
       <p>三道關卡，比誰最快把資料安全送到終點：</p>
       <div class="levels">
         <div class="lv c1"><span class="n">1</span><div><b>邊緣拼圖</b><br><span class="muted">把「資安情境」和「正確行動」接起來。</span></div></div>
@@ -36,10 +36,10 @@
   <!-- 等待開始 -->
   <section id="s-wait" class="screen hidden">
     <div class="card center">
+      <p class="big-ic"><i class="ic ic-hourglass"></i></p>
       <h2>已加入！</h2>
       <p id="waitText">看投影幕，等主持人開始第 1 關。</p>
       <p class="muted">每一關由主持人按開始，計時從那一刻起算；關卡之間會暫停。請先別關掉這個畫面。</p>
-      <p class="big-emoji">⏳</p>
     </div>
   </section>
 
@@ -67,7 +67,7 @@
       <span class="step" id="lsStep"></span>
       <h2 id="lsTitle"></h2>
       <div id="lsBody"></div>
-      <div class="waitnext" id="lsWait">⏸ 計時已暫停。抬頭看投影幕，等主持人開始下一關。</div>
+      <div class="waitnext" id="lsWait"><i class="ic ic-pause"></i>計時已暫停。抬頭看投影幕，等主持人開始下一關。</div>
       <button class="btn hidden" id="lsNext">下一關 →</button>
     </div>
   </section>
@@ -87,13 +87,13 @@
       <div class="opt-row" id="optRow"></div>
       <div class="msg center" id="l3Msg"></div>
     </div>
-    <div class="banner hidden" id="keyBanner"><div><b>🔁 換方向！</b><span></span></div></div>
+    <div class="banner hidden" id="keyBanner"><div><b>換方向！</b><span></span></div></div>
   </section>
 
   <!-- 完成 -->
   <section id="s-done" class="screen scroll hidden">
     <div class="card center">
-      <h2>🎉 三關結束！</h2>
+      <h2><i class="ic ic-star"></i>三關結束！</h2>
       <p class="muted" id="finalLabel"></p>
       <div class="result-big" id="finalTime"></div>
       <p class="muted" id="finalSplit"></p>
@@ -101,25 +101,25 @@
     </div>
     <div class="card">
       <h2>第 3 關重點</h2>
-      <div class="lesson"><b>換配置＝換密鑰</b>同一串數字，在配置甲讀成 SAFE；換成配置乙後，要用新的數字才能得到同樣的字。</div>
-      <div class="lesson"><b>這只是替換密碼的遊戲</b>每個數字固定對應一個字母，看夠多密文就能猜出來，不是真正安全的加密。</div>
-      <div class="lesson"><b>密鑰要保密</b>鬼腳圖的規則大家都知道，安全只靠「配置」這把鑰匙。</div>
+      <div class="lesson"><b>同一張圖，兩個方向</b>從數字走到字母＝解密（9 1 17 9 → HASH）；從字母走回數字＝加密（HACK → 9 1 2 13）。</div>
+      <div class="lesson"><b>這只是替換密碼的遊戲</b>同一個字母永遠變成同一個數字：HASH、HACK 都是 9 1 開頭，MERRY XMAS 的 M、R 一直重複。看夠多密文就猜得出來，不是真正安全的加密。</div>
+      <div class="lesson"><b>密鑰要保密</b>鬼腳圖怎麼走大家都知道，安全只靠「這張圖的橫線怎麼畫」這把鑰匙不外流。</div>
     </div>
   </section>
 
   <!-- 主持人結束 -->
   <section id="s-ended" class="screen hidden">
     <div class="card center">
-      <h2>⏰ 時間到！</h2>
+      <h2><i class="ic ic-alarm"></i>時間到！</h2>
       <p id="endedText"></p>
+      <p class="big-ic"><i class="ic ic-flag"></i></p>
       <p>抬頭看投影幕的最終排名！</p>
-      <p class="big-emoji">🏁</p>
     </div>
   </section>
 </main>
 
 <div class="modal hidden" id="modal"><div class="card"><h2 id="mdTitle"></h2><div id="mdBody"></div><button class="btn" id="mdClose">知道了</button></div></div>
 
-<script type="module" src="game.js?v=20261210a"></script>
+<script type="module" src="game.js?v=20261210e"></script>
 </body>
 </html>

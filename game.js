@@ -1,6 +1,6 @@
-import * as net from './net.js?v=20261210a';
+import * as net from './net.js?v=20261210e';
 import { TILES, PAIRS, FRAME, L1_LESSONS, KEY_A, L3_TASKS, buildLadder, tracePath,
-  COLORS, COLOR_HEX, COLOR_ZH, L2_LETTERS, L2_SOLUTION, L2_ROUTES, L2_LESSONS, L2_TILES, l2SideColors } from './data.js?v=20261210a';
+  COLORS, COLOR_HEX, COLOR_ZH, L2_LETTERS, L2_SOLUTION, L2_ROUTES, L2_LESSONS, L2_TILES, l2SideColors } from './data.js?v=20261210e';
 
 const $ = id => document.getElementById(id);
 const SAVE_KEY = 'dbz-player-v3';
@@ -16,7 +16,7 @@ const show = id => SCREENS.forEach(s => $(s).classList.toggle('hidden', s !== id
 const save = () => localStorage.setItem(SAVE_KEY, JSON.stringify(me));
 const elapsed = () => me && me.cur ? Date.now() - me.cur.start + (me.cur.penalty || 0) : 0;
 const shake = el => { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
-const setMsg = (el, text, kind = '') => { el.textContent = text; el.className = 'msg center ' + kind; };
+const setMsg = (el, text, kind = '', icon = '') => { el.textContent = text; if (icon) el.insertAdjacentHTML('afterbegin', `<i class="ic ic-${icon}"></i>`); el.className = 'msg center ' + kind; };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 function setPhase(phase) {
@@ -25,7 +25,7 @@ function setPhase(phase) {
 }
 function penalize(ms) { me.cur.penalty = (me.cur.penalty || 0) + ms; save(); }
 function tick() {
-  $('timer').textContent = me && me.cur ? '⏱ ' + fmt(elapsed()) : '';
+  $('timer').innerHTML = me && me.cur ? '<i class="ic ic-clock"></i>' + fmt(elapsed()) : '';
 }
 function modal(title, html) { $('mdTitle').textContent = title; $('mdBody').innerHTML = html; $('modal').classList.remove('hidden'); }
 $('mdClose').onclick = () => $('modal').classList.add('hidden');
@@ -345,7 +345,7 @@ function renderReadUI() {
   L.reads.forEach((r, k) => {
     const b = document.createElement('button');
     const done = (pz.progress[r.key] || 0) === r.order.length;
-    b.textContent = r.label + (done ? ' ✓' : '');
+    b.textContent = r.label + '';
     b.style.setProperty('--tc', r.color);
     b.className = (k === pz.cur ? 'on ' : '') + (done ? 'done' : '');
     b.onclick = () => { pz.cur = k; renderReadUI(); renderBoard(); };
@@ -371,7 +371,7 @@ function readTap(i, slot) {
     if (me.cur) { me.cur.readProg = { ...pz.progress }; save(); }
     if (n + 1 === r.order.length) {
       const word = [...r.order].map(id => letterOf(r, id)).join('');
-      setMsg($('pzMsg'), `✅ ${word}`, 'good');
+      setMsg($('pzMsg'), word, 'good', 'check');
       const next = pz.L.reads.findIndex(x => (pz.progress[x.key] || 0) < x.order.length);
       if (next < 0) { setTimeout(finishPuzzle, 900); }
       else setTimeout(() => { pz.cur = next; setMsg($('pzMsg'), pz.L.readHint, 'good'); renderReadUI(); renderBoard(); }, 700);
@@ -389,7 +389,7 @@ function finishPuzzle() { finishLevel(pz.n); }
 // ================= 關卡小結 =================
 function lesson(n, offlineNext) {
   show('s-lesson');
-  $('lsStep').textContent = `第 ${n} 關完成 ✅`;
+  $('lsStep').innerHTML = `第 ${n} 關完成 <i class="ic ic-check"></i>`;
   $('lsStep').className = 'step c' + n;
   const body = $('lsBody');
   body.innerHTML = '';
@@ -453,7 +453,8 @@ function drawLadder() {
 }
 
 // 畫出起點 s (0-based) 的路線。up=true 時從底下字母往上畫回數字。
-function trace(s, up) {
+// hint：full＝紅線動畫；faint＝淡淡的線、不標終點；none＝不畫線（自己沿圖追）
+function trace(s, up, hint = 'full') {
   return new Promise(res => {
     const { moves, end } = tracePath(LADDER, s);
     const bottom = +$('ladder').dataset.bottom;
@@ -462,18 +463,26 @@ function trace(s, up) {
     pts.push([gx(end), bottom]);
     if (up) pts = pts.reverse();
     const pl = $('trace');
+    for (let c = 0; c < G.n; c++) { $('end' + c).setAttribute('fill', '#3b2a1e'); $('st' + c).setAttribute('fill', '#3b2a1e'); }
+    const letter0 = String.fromCharCode(65 + end);
+    if (hint === 'none') {
+      pl.setAttribute('points', '');
+      $(up ? 'end' + end : 'st' + s).setAttribute('fill', '#c8402f');
+      $('traced').textContent = up ? `${letter0} → ?` : `${s + 1} → ?`;
+      return res();
+    }
+    pl.style.strokeOpacity = hint === 'faint' ? .3 : 1;
     pl.setAttribute('points', pts.map(p => p.join(',')).join(' '));
     const len = pl.getTotalLength();
     pl.style.transition = 'none'; pl.style.strokeDasharray = len; pl.style.strokeDashoffset = len;
     void pl.getBoundingClientRect();
     pl.style.transition = 'stroke-dashoffset .9s ease-in-out'; pl.style.strokeDashoffset = 0;
-    for (let c = 0; c < G.n; c++) { $('end' + c).setAttribute('fill', '#3b2a1e'); $('st' + c).setAttribute('fill', '#3b2a1e'); }
-    const letter = String.fromCharCode(65 + end);
+    const letter = letter0;
     if (up) { $('end' + end).setAttribute('fill', '#c8402f'); $('traced').textContent = `${letter} → …`; }
     else { $('st' + s).setAttribute('fill', '#c8402f'); $('traced').textContent = `${s + 1} → …`; }
     setTimeout(() => {
-      if (up) { $('st' + s).setAttribute('fill', '#c8402f'); $('traced').textContent = `${letter} → ?`; }
-      else { $('end' + end).setAttribute('fill', '#c8402f'); $('traced').textContent = `${s + 1} → ?`; }
+      if (hint === 'full') $(up ? 'st' + s : 'end' + end).setAttribute('fill', '#c8402f');
+      $('traced').textContent = up ? `${letter} → ?` : `${s + 1} → ?`;
       res();
     }, 900);
   });
@@ -489,14 +498,17 @@ function startL3() {
 }
 const L3_RULES = `<p>數字 1～26 在上面，字母 A～Z 在下面。沿直線走，<b>遇到橫線就換到另一條直線</b>，再繼續走。這張鬼腳圖就是我們的<b>密鑰</b>。</p>
   <p><b>第一階段・解密</b>：點密文數字，看紅線停在哪個字母，再從選項選出那個字母。</p>
-  <p><b>第二階段・加密</b>：反過來點明文字母，看紅線往上走到哪個數字，再選出那個數字。</p>
+  <p><b>第二階段・加密</b>：反過來點明文字母，路線會<b>變淡</b>，看它往上走到哪個數字，再選出那個數字。</p>
+  <p><b>最後一題</b>：不給路線了，自己沿著鬼腳圖追！</p>
   <p class="muted">選錯罰 1 秒。看不清楚可以再點一次重播路線。</p>`;
 $('l3Rules').onclick = () => modal('第 3 關｜鬼腳圖', L3_RULES);
 
 // 4 個選項：正確答案 + 「直直走」的答案 + 鄰近幾條線（看太快最容易選錯的）
-function options(correct, straight) {
+function options(correct, straight, mix) {
   const pick = [correct];
-  for (const c of [straight, correct - 1, correct + 1, correct - 2, correct + 2, correct - 3, correct + 3])
+  const cand = mix ? [straight, ...shuffle([correct - 1, correct + 1, correct - 2, correct + 2, straight - 1, straight + 1])]
+    : [straight, correct - 1, correct + 1, correct - 2, correct + 2, correct - 3, correct + 3];
+  for (const c of [...cand, correct - 3, correct + 3, correct - 4, correct + 4])
     if (c >= 0 && c < G.n && !pick.includes(c) && pick.length < 4) pick.push(c);
   return shuffle(pick);
 }
@@ -507,7 +519,7 @@ function renderTask() {
   setMsg($('l3Msg'), '');
   l3.pos = t.cells.findIndex(Boolean); l3.open = false;
   $('keyTag').textContent = dec ? '解密' : '加密';
-  $('qLine').textContent = t.final ? '🎄 最後一題：解開這段密文' : dec ? `第一階段・解密：依序點數字，選出它走到的字母`
+  $('qLine').innerHTML = t.final ? '<i class="ic ic-tree"></i>最後一題：自己沿著圖追，解開密文' : dec ? `第一階段・解密：依序點數字，選出它走到的字母`
     : `第二階段・加密：依序點字母，選出它走到的數字`;
   $('traced').textContent = dec ? '點下面的數字開始' : '點下面的字母開始';
   row.classList.toggle('small', t.cells.length > 6);
@@ -522,7 +534,7 @@ function renderTask() {
       if (k !== l3.pos) { setMsg($('l3Msg'), '請從左邊開始依序點', 'bad'); shake(b); return; }
       l3.busy = true; setMsg($('l3Msg'), '');
       const s = cell.num - 1, e = cell.ch.charCodeAt(0) - 65;
-      await trace(s, !dec);
+      await trace(s, !dec, t.hint);
       l3.busy = false;
       if (!l3.open) showOptions(t, cell, b, s, e, dec);
     };
@@ -533,7 +545,8 @@ function renderTask() {
 function showOptions(t, cell, chip, s, e, dec) {
   l3.open = true;
   const box = $('optRow'); box.innerHTML = '';
-  const cols = dec ? options(e, s) : options(s, e);
+  const mix = t.hint !== 'full';
+  const cols = dec ? options(e, s, mix) : options(s, e, mix);
   for (const c of cols) {
     const o = document.createElement('button');
     o.className = 'chip opt';
@@ -551,7 +564,7 @@ function showOptions(t, cell, chip, s, e, dec) {
         $('chipRow').children[nxt].classList.add('next');
       } else {
         penalize(PEN_TAP); shake(o);
-        setMsg($('l3Msg'), '不對喔（罰 1 秒），再點一次看紅線停在哪', 'bad');
+        setMsg($('l3Msg'), t.hint === 'none' ? '不對喔（罰 1 秒），沿著圖再追一次' : '不對喔（罰 1 秒），再點一次看線停在哪', 'bad');
       }
     };
     box.appendChild(o);
@@ -561,18 +574,37 @@ function showOptions(t, cell, chip, s, e, dec) {
 function taskDone(t) {
   const dec = t.mode === 'dec';
   const cipher = t.cells.filter(Boolean).map(x => x.num).join(' ');
-  setMsg($('l3Msg'), t.final ? `🎄 ${t.word}！同一個字母永遠是同一個數字（M＝14、R＝15）→ 密文看多了就能猜，替換密碼不夠安全`
-    : dec ? `✅ ${cipher} → ${t.word}（${t.zh}）` : `✅ ${t.word}（${t.zh}）→ ${cipher}`, 'good');
+  setMsg($('l3Msg'), t.final ? `${t.word}！同一個字母永遠是同一個數字（M＝14、R＝15）→ 密文看多了就能猜，替換密碼不夠安全`
+    : dec ? `${cipher} → ${t.word}（${t.zh}）` : `${t.word}（${t.zh}）→ ${cipher}`, 'good', t.final ? 'tree' : 'check');
+  if (t.final) xmas();
   l3.task++;
   if (me.cur) { me.cur.l3task = l3.task; save(); }
-  if (l3.task >= TASKS.length) return setTimeout(finishGame, 3000);
+  if (l3.task >= TASKS.length) return setTimeout(finishGame, 5500);
   const next = TASKS[l3.task];
   setTimeout(() => {
-    $('keyBanner').querySelector('b').textContent = next.final ? '🎄 最後一題！' : '🔁 換方向！';
-    $('keyBanner').querySelector('span').innerHTML = next.final ? '用同一張鬼腳圖<br>解開主持人的祝福' : '現在點<b>字母</b>，看它往上走到哪個<b>數字</b><br>（明文 → 密文＝加密）';
+    $('keyBanner').querySelector('b').innerHTML = next.final ? '<i class="ic ic-tree"></i>最後一題！' : '<i class="ic ic-swap"></i>換方向！';
+    $('keyBanner').querySelector('span').innerHTML = next.final ? '這次不給路線<br>自己沿著鬼腳圖追！' : '現在改點「字母」<br>看它往上走到哪個「數字」<br>（明文 → 密文＝加密）';
     $('keyBanner').classList.remove('hidden');
     setTimeout(() => { $('keyBanner').classList.add('hidden'); renderTask(); }, 2400);
   }, 1300);
+}
+
+// 解出 MERRY XMAS：雪花飄落＋禮物、聖誕樹跳出來（不擋點擊、不蓋住文字）
+function xmas() {
+  $('traced').innerHTML = '<div class="xmas-row"><i class="ic ic-gift"></i><i class="ic ic-tree"></i><i class="ic ic-gift"></i></div>';
+  const box = document.createElement('div');
+  box.className = 'snowfall';
+  for (let i = 0; i < 28; i++) {
+    const f = document.createElement('i');
+    f.className = 'ic ic-snow';
+    const size = 14 + Math.random() * 18;
+    f.style.cssText = `left:${Math.random() * 100}%;font-size:${size}px;opacity:${.6 + Math.random() * .4};` +
+      `animation-duration:${3.5 + Math.random() * 2.5}s;animation-delay:${Math.random() * 1.8}s;` +
+      `--dx:${(Math.random() - .5) * 80}px;--r:${(Math.random() - .5) * 360}deg`;
+    box.appendChild(f);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 8500);
 }
 
 function finishGame() { finishLevel(3); }
